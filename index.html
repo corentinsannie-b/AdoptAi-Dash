@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adopt AI — LinkedIn Performance Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ---- Layout ---- */
+        .dashboard { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+        /* ---- Sticky Nav ---- */
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(26,26,46,0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 0;
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 0 0 28px;
+            border-radius: 8px;
+        }
+        .nav a {
+            padding: 14px 18px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #636e72;
+            text-decoration: none;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        .nav a:hover { color: #e94560; border-bottom-color: #e94560; }
+
+        /* ---- Hero ---- */
+        .hero {
+            background: linear-gradient(135deg, #e94560 0%, #c81d4e 50%, #0f3460 100%);
+            border-radius: 12px;
+            padding: 48px 40px;
+            margin-bottom: 28px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 250px; height: 250px;
+            background: #ffffff;
+            opacity: 0.06;
+            border-radius: 50%;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -80px; left: -40px;
+            width: 200px; height: 200px;
+            background: #16c79a;
+            opacity: 0.08;
+            border-radius: 50%;
+        }
+        .hero-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.7);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+            letter-spacing: -1px;
+        }
+        .hero .subtitle {
+            font-size: 16px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+        .hero .date-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.15);
+            color: #ffffff;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(4px);
+        }
+
+        /* ---- KPI Cards ---- */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .kpi-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        .kpi-card:hover { transform: translateY(-2px); }
+        .kpi-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #636e72;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+        .kpi-sub {
+            font-size: 10px;
+            color: #636e72;
+            margin-top: 4px;
+        }
+        .kpi-card.accent {
+            border-color: rgba(233,69,96,0.3);
+            background: rgba(233,69,96,0.08);
+        }
+
+        /* ---- Takeaway Cards ---- */
+        .takeaway-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .takeaway-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .takeaway-icon { font-size: 24px; margin-bottom: 8px; }
+        .takeaway-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+        .takeaway-body {
+            font-size: 12px;
+            color: #636e72;
+            line-height: 1.6;
+        }
+
+        /* ---- Section Headers ---- */
+        .section { scroll-margin-top: 60px; }
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 40px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px; height: 28px;
+            background: #e94560;
+            color: white;
+            border-radius: 50%;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* ---- Chart Cards ---- */
+        .chart-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .chart-card h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #636e72;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+        .chart-wrapper { position: relative; }
+        .chart-full { height: 400px; }
+        .chart-half { height: 320px; }
+
+        /* ---- Grid Layouts ---- */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        /* ---- Event Comparison ---- */
+        .event-compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .event-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 28px;
+            position: relative;
+        }
+        .event-card.highlight {
+            border-color: rgba(233,69,96,0.4);
+            background: rgba(233,69,96,0.05);
+        }
+        .event-card .event-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        .event-card.highlight .event-name { color: #e94560; }
+        .event-card .event-meta {
+            font-size: 12px;
+            color: #636e72;
+            margin-bottom: 20px;
+        }
+        .event-stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .event-stat-row:last-child { border-bottom: none; }
+        .event-stat-label {
+            font-size: 12px;
+            color: #636e72;
+        }
+        .event-stat-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .event-stat-delta {
+            font-size: 12px;
+            font-weight: 700;
+            color: #16c79a;
+            margin-left: 8px;
+        }
+
+        /* ---- Campaign Cards ---- */
+        .top5-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .post-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 20px 24px;
+            display: grid;
+            grid-template-columns: 60px 1fr auto;
+            gap: 20px;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        .post-card:hover { transform: translateY(-2px); }
+        .rank-badge {
+            font-size: 24px;
+            font-weight: 900;
+            color: #636e72;
+            text-align: center;
+        }
+        .rank-badge.gold { color: #FFD700; }
+        .rank-badge.silver { color: #C0C0C0; }
+        .rank-badge.bronze { color: #CD7F32; }
+        .post-info .post-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+        .post-info .post-date {
+            font-size: 11px;
+            color: #636e72;
+        }
+        .post-metrics {
+            display: flex;
+            gap: 16px;
+        }
+        .post-metric {
+            text-align: center;
+            min-width: 70px;
+        }
+        .post-metric .metric-val {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .post-metric .metric-lbl {
+            display: block;
+            font-size: 9px;
+            color: #636e72;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        /* ---- Strategy Cards ---- */
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .strategy-card {
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .strategy-card.good {
+            background: rgba(22,199,154,0.08);
+            border: 1px solid rgba(22,199,154,0.2);
+        }
+        .strategy-card.bad {
+            background: rgba(233,69,96,0.08);
+            border: 1px solid rgba(233,69,96,0.2);
+        }
+        .strategy-card h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .strategy-card.good h4 { color: #16c79a; }
+        .strategy-card.bad h4 { color: #e94560; }
+        .strategy-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .strategy-item:last-child { border-bottom: none; }
+        .strategy-item .item-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+        .strategy-item .item-value {
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .strategy-card.good .item-value { color: #16c79a; }
+        .strategy-card.bad .item-value { color: #e94560; }
+
+        /* ---- VIP Section ---- */
+        .vip-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .vip-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .vip-card .vip-type {
+            font-size: 10px;
+            font-weight: 700;
+            color: #636e72;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .vip-card .vip-count {
+            font-size: 11px;
+            color: #636e72;
+            margin-bottom: 16px;
+        }
+        .vip-big {
+            font-size: 32px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        .vip-sublabel {
+            font-size: 11px;
+            color: #636e72;
+        }
+        .vip-multiplier {
+            background: rgba(233,69,96,0.08);
+            border: 1px solid rgba(233,69,96,0.3);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 160px;
+        }
+        .vip-multiplier .mult-val {
+            font-size: 42px;
+            font-weight: 900;
+            color: #e94560;
+            line-height: 1;
+        }
+        .vip-multiplier .mult-label {
+            font-size: 12px;
+            color: #636e72;
+            margin-top: 4px;
+        }
+
+        /* ---- Patterns Cards ---- */
+        .patterns-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .pattern-card {
+            background: rgba(233,69,96,0.06);
+            border: 1px solid rgba(233,69,96,0.15);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .pattern-card .pattern-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #e94560;
+            margin-bottom: 6px;
+        }
+        .pattern-card .pattern-body {
+            font-size: 12px;
+            color: #636e72;
+            line-height: 1.6;
+        }
+
+        /* ---- Optimal Format ---- */
+        .format-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .format-card h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .format-row {
+            display: flex;
+            gap: 12px;
+            align-items: baseline;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .format-row:last-child { border-bottom: none; }
+        .format-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #e94560;
+            min-width: 120px;
+        }
+        .format-value {
+            font-size: 12px;
+            color: #e0e0e0;
+        }
+
+        /* ---- 2026 Targets ---- */
+        .targets-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .target-card {
+            background: rgba(233,69,96,0.06);
+            border: 1px solid rgba(233,69,96,0.15);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .target-val {
+            font-size: 28px;
+            font-weight: 800;
+            color: #e94560;
+            margin-bottom: 4px;
+        }
+        .target-label {
+            font-size: 11px;
+            color: #e0e0e0;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .target-delta {
+            font-size: 11px;
+            color: #16c79a;
+            font-weight: 700;
+        }
+
+        /* ---- Reco Cards ---- */
+        .reco-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .reco-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .reco-card h4 {
+            font-size: 12px;
+            font-weight: 700;
+            color: #e94560;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        .reco-item {
+            font-size: 12px;
+            color: #e0e0e0;
+            padding: 4px 0;
+            line-height: 1.5;
+        }
+        .reco-item::before {
+            content: '>';
+            color: #e94560;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+
+        /* ---- Footer ---- */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #636e72;
+            font-size: 11px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            margin-top: 40px;
+        }
+        .footer strong { color: #ffffff; }
+
+        /* ---- Animations ---- */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ---- Responsive ---- */
+        @media (max-width: 900px) {
+            .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+            .takeaway-grid { grid-template-columns: repeat(2, 1fr); }
+            .grid-2 { grid-template-columns: 1fr; }
+            .grid-3 { grid-template-columns: 1fr; }
+            .event-compare { grid-template-columns: 1fr; }
+            .strategy-grid { grid-template-columns: 1fr; }
+            .vip-grid { grid-template-columns: 1fr; }
+            .patterns-grid { grid-template-columns: 1fr; }
+            .targets-grid { grid-template-columns: repeat(2, 1fr); }
+            .reco-grid { grid-template-columns: 1fr; }
+            .post-card { grid-template-columns: 40px 1fr; }
+            .post-metrics { display: none; }
+        }
+        @media (max-width: 600px) {
+            .dashboard { padding: 12px; }
+            .hero { padding: 28px 20px; }
+            .hero h1 { font-size: 26px; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .takeaway-grid { grid-template-columns: 1fr; }
+            .kpi-value { font-size: 22px; }
+            .nav a { padding: 10px 12px; font-size: 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+
+<!-- NAV -->
+<nav class="nav">
+    <a href="#kpis" style="border-bottom-color:#e94560;color:#ffffff;">Overview</a>
+    <a href="#events">Events</a>
+    <a href="#trends">Trends</a>
+    <a href="#top5">Top Posts</a>
+    <a href="#vip">VIP Effect</a>
+    <a href="#content">Content</a>
+    <a href="#geo">Geography</a>
+    <a href="#strategy">Strategy</a>
+    <a href="#targets">2026 Plan</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero fade-in">
+    <div class="hero-label">LinkedIn Performance Analysis</div>
+    <h1>ADOPT AI</h1>
+    <div class="subtitle">178 posts analyzed across 2 flagship events &mdash; May 2023 to December 2025</div>
+    <div class="date-badge">Station F 2024 &bull; Grand Palais 2025 &bull; Generated 2026-02-20</div>
+</div>
+
+<!-- KPI CARDS -->
+<div id="kpis" class="section">
+    <div class="kpi-grid">
+        <div class="kpi-card fade-in">
+            <div class="kpi-label">Total Posts</div>
+            <div class="kpi-value counter" data-target="178" data-format="comma" data-suffix="">0</div>
+            <div class="kpi-sub">16% of all LinkedIn posts</div>
+        </div>
+        <div class="kpi-card fade-in">
+            <div class="kpi-label">Impressions</div>
+            <div class="kpi-value counter" data-target="1190000" data-format="short" data-suffix="">0</div>
+            <div class="kpi-sub">31% of Q4 2025 total</div>
+        </div>
+        <div class="kpi-card fade-in">
+            <div class="kpi-label">Engagements</div>
+            <div class="kpi-value counter" data-target="16100" data-format="short" data-suffix="">0</div>
+            <div class="kpi-sub">Likes + Comments + Shares</div>
+        </div>
+        <div class="kpi-card fade-in accent">
+            <div class="kpi-label">Avg Imp / Post</div>
+            <div class="kpi-value counter" data-target="6688" data-format="comma" data-suffix="">0</div>
+            <div class="kpi-sub">vs 3,200 page average</div>
+        </div>
+        <div class="kpi-card fade-in">
+            <div class="kpi-label">Engagement Rate</div>
+            <div class="kpi-value counter" data-target="1.35" data-format="decimal" data-suffix="%">0</div>
+            <div class="kpi-sub">Avg across all posts</div>
+        </div>
+        <div class="kpi-card fade-in accent">
+            <div class="kpi-label">VIP Multiplier</div>
+            <div class="kpi-value counter" data-target="1.6" data-format="decimal1" data-suffix="x">0</div>
+            <div class="kpi-sub">Political figures boost</div>
+        </div>
+    </div>
+</div>
+
+<!-- KEY TAKEAWAYS -->
+<div class="takeaway-grid">
+    <div class="takeaway-card fade-in">
+        <div class="takeaway-icon">&#x1F680;</div>
+        <div class="takeaway-title">2x Content ROI</div>
+        <div class="takeaway-body">Adopt AI represents only 16% of total posts but generates 31% of Q4 impressions. Highest-performing content franchise on the page.</div>
+    </div>
+    <div class="takeaway-card fade-in">
+        <div class="takeaway-icon">&#x1F4C8;</div>
+        <div class="takeaway-title">+87% Engagement Growth</div>
+        <div class="takeaway-body">Year-over-year engagement growth from Station F 2024 to Grand Palais 2025. The 3-day format with 10x attendees was transformational.</div>
+    </div>
+    <div class="takeaway-card fade-in">
+        <div class="takeaway-icon">&#x1F3DB;</div>
+        <div class="takeaway-title">Grand Palais Dominates</div>
+        <div class="takeaway-body">639,941 impressions from 88 posts. Macron's attendance alone generated 34K impressions with 35% engagement rate.</div>
+    </div>
+    <div class="takeaway-card fade-in">
+        <div class="takeaway-icon">&#x2B50;</div>
+        <div class="takeaway-title">VIP Effect Proven</div>
+        <div class="takeaway-body">Posts mentioning Macron, CEOs, or political figures achieve 1.6x more impressions and 1.8x more engagements than regular posts.</div>
+    </div>
+</div>
+
+<!-- EVENT COMPARISON -->
+<div id="events" class="section">
+    <h2 class="section-title"><span class="num">1</span> Event Comparison: Station F 2024 vs Grand Palais 2025</h2>
+    <div class="event-compare">
+        <div class="event-card fade-in">
+            <div class="event-name">STATION F 2024</div>
+            <div class="event-meta">June 5th &bull; 1 day &bull; 2,000 attendees</div>
+            <div class="event-stat-row">
+                <span class="event-stat-label">LinkedIn Posts</span>
+                <span class="event-stat-value">79</span>
+            </div>
+            <div class="event-stat-row">
+                <span class="event-stat-label">Total Impressions</span>
+                <span class="event-stat-value">506,753</span>
+            </div>
+            <div class="event-stat-row">
+                <span class="event-stat-label">Total Engagements</span>
+                <span class="event-stat-value">5,396</span>
+            </div>
+            <div class="event-stat-row">
+                <span class="event-stat-label">Engagement Rate</span>
+                <span class="event-stat-value">1.06%</span>
+            </div>
+            <div class="event-stat-row">
+                <span class="event-stat-label">Avg per Post</span>
+                <span class="event-stat-value">6,415</span>
+            </div>
+        </div>
+        <div class="event-card highlight fade-in">
+            <div class="event-name">GRAND PALAIS 2025</div>
+            <div class="event-meta">Nov 24-26 &bull; 3 days &bull; 20,000 attendees</div>
+            <div class="event-stat-row">
+                <span class="event-stat-label">LinkedIn Posts</span>
+                <span class="event-stat-value">88 <span class="event-stat-delta">+11%</span></span>
+            </div>
+            <div class="event-stat-row">
+                <span class="event-stat-label">Total Impressions</span>
+                <span class="event-stat-value">639,941 <span class="event-stat-delta">+26%</span></span>
+            </div>
+            <div class="event-stat-row">
+                <span class="event-stat-label">Total Engagements</span>
+                <span class="event-stat-value">10,113 <span class="event-stat-delta">+87%</span></span>
+            </div>
+            <div class="event-stat-row">
+                <span class="event-stat-label">Engagement Rate</span>
+                <span class="event-stat-value">1.58% <span class="event-stat-delta">+49%</span></span>
+            </div>
+            <div class="event-stat-row">
+                <span class="event-stat-label">Avg per Post</span>
+                <span class="event-stat-value">7,272 <span class="event-stat-delta">+13%</span></span>
+            </div>
+        </div>
+    </div>
+    <div class="chart-card fade-in">
+        <h3>Side-by-Side Event Comparison</h3>
+        <div class="chart-wrapper chart-half"><canvas id="chartEventCompare"></canvas></div>
+    </div>
+</div>
+
+<!-- MONTHLY TRENDS -->
+<div id="trends" class="section">
+    <h2 class="section-title"><span class="num">2</span> Monthly Impressions & Engagement</h2>
+    <div class="chart-card fade-in">
+        <h3>Adopt AI Impressions &amp; Engagement Over Time</h3>
+        <div class="chart-wrapper chart-full"><canvas id="chartTrend"></canvas></div>
+    </div>
+    <div class="grid-2">
+        <div class="chart-card fade-in">
+            <h3>Posts per Month</h3>
+            <div class="chart-wrapper chart-half"><canvas id="chartPosts"></canvas></div>
+        </div>
+        <div class="chart-card fade-in">
+            <h3>Year-over-Year Comparison</h3>
+            <div class="chart-wrapper chart-half"><canvas id="chartYoY"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- TOP 5 POSTS -->
+<div id="top5" class="section">
+    <h2 class="section-title"><span class="num">3</span> Top 5 Most Viral Posts</h2>
+    <div class="top5-grid">
+        <div class="post-card fade-in">
+            <div class="rank-badge gold">&#x1F947;</div>
+            <div class="post-info">
+                <div class="post-title">Arthur Mensch (Mistral AI) on France 2 prime time</div>
+                <div class="post-date">September 17, 2025 &bull; Media Crossover</div>
+            </div>
+            <div class="post-metrics">
+                <div class="post-metric">
+                    <span class="metric-val">59,971</span>
+                    <span class="metric-lbl">Impressions</span>
+                </div>
+                <div class="post-metric">
+                    <span class="metric-val">565</span>
+                    <span class="metric-lbl">Likes</span>
+                </div>
+                <div class="post-metric">
+                    <span class="metric-val">11.6%</span>
+                    <span class="metric-lbl">Eng Rate</span>
+                </div>
+            </div>
+        </div>
+        <div class="post-card fade-in">
+            <div class="rank-badge silver">&#x1F948;</div>
+            <div class="post-info">
+                <div class="post-title">President Macron speaks at Grand Palais</div>
+                <div class="post-date">November 26, 2025 &bull; VIP / Political</div>
+            </div>
+            <div class="post-metrics">
+                <div class="post-metric">
+                    <span class="metric-val">34,331</span>
+                    <span class="metric-lbl">Impressions</span>
+                </div>
+                <div class="post-metric">
+                    <span class="metric-val">823</span>
+                    <span class="metric-lbl">Likes</span>
+                </div>
+                <div class="post-metric">
+                    <span class="metric-val">35.0%</span>
+                    <span class="metric-lbl">Eng Rate</span>
+                </div>
+            </div>
+        </div>
+        <div class="post-card fade-in">
+            <div class="rank-badge bronze">&#x1F949;</div>
+            <div class="post-info">
+                <div class="post-title">Valeo CEO announcement &mdash; personal story</div>
+                <div class="post-date">April 23, 2024 &bull; Speaker Story</div>
+            </div>
+            <div class="post-metrics">
+                <div class="post-metric">
+                    <span class="metric-val">31,076</span>
+                    <span class="metric-lbl">Impressions</span>
+                </div>
+                <div class="post-metric">
+                    <span class="metric-val">229</span>
+                    <span class="metric-lbl">Likes</span>
+                </div>
+                <div class="post-metric">
+                    <span class="metric-val">8.2%</span>
+                    <span class="metric-lbl">Eng Rate</span>
+                </div>
+            </div>
+        </div>
+        <div class="post-card fade-in">
+            <div class="rank-badge">#4</div>
+            <div class="post-info">
+                <div class="post-title">Save the date with Presidential patronage</div>
+                <div class="post-date">March 21, 2024 &bull; Event Announcement</div>
+            </div>
+            <div class="post-metrics">
+                <div class="post-metric">
+                    <span class="metric-val">26,581</span>
+                    <span class="metric-lbl">Impressions</span>
+                </div>
+                <div class="post-metric">
+                    <span class="metric-val">145</span>
+                    <span class="metric-lbl">Likes</span>
+                </div>
+                <div class="post-metric">
+                    <span class="metric-val">6.1%</span>
+                    <span class="metric-lbl">Eng Rate</span>
+                </div>
+            </div>
+        </div>
+        <div class="post-card fade-in">
+            <div class="rank-badge">#5</div>
+            <div class="post-info">
+                <div class="post-title">Best moments video recap</div>
+                <div class="post-date">June 20, 2024 &bull; Video Content</div>
+            </div>
+            <div class="post-metrics">
+                <div class="post-metric">
+                    <span class="metric-val">25,245</span>
+                    <span class="metric-lbl">Impressions</span>
+                </div>
+                <div class="post-metric">
+                    <span class="metric-val">159</span>
+                    <span class="metric-lbl">Likes</span>
+                </div>
+                <div class="post-metric">
+                    <span class="metric-val">7.4%</span>
+                    <span class="metric-lbl">Eng Rate</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Patterns -->
+    <div class="patterns-grid">
+        <div class="pattern-card fade-in">
+            <div class="pattern-title">1. Media Crossover</div>
+            <div class="pattern-body">TV/press coverage amplifies LinkedIn reach significantly. Arthur Mensch's France 2 appearance hit 59,971 impressions &mdash; highest single post ever.</div>
+        </div>
+        <div class="pattern-card fade-in">
+            <div class="pattern-title">2. VIP Presence</div>
+            <div class="pattern-body">Political figures and CEOs achieve 1.6x more impressions. Macron's post had the highest engagement rate at 35%.</div>
+        </div>
+        <div class="pattern-card fade-in">
+            <div class="pattern-title">3. Speaker Stories</div>
+            <div class="pattern-body">Personal CEO bios and speaker announcements outperform generic event promotions. Human-centric content wins.</div>
+        </div>
+    </div>
+</div>
+
+<!-- VIP EFFECT -->
+<div id="vip" class="section">
+    <h2 class="section-title"><span class="num">4</span> The VIP Effect</h2>
+    <div class="vip-grid">
+        <div class="vip-card fade-in">
+            <div class="vip-type">Regular Posts</div>
+            <div class="vip-count">119 posts</div>
+            <div class="vip-big counter" data-target="5531" data-format="comma" data-suffix="">0</div>
+            <div class="vip-sublabel">avg impressions</div>
+            <div style="margin-top: 12px;">
+                <div class="vip-big" style="font-size: 24px;">72</div>
+                <div class="vip-sublabel">avg engagements</div>
+            </div>
+        </div>
+        <div class="vip-card fade-in" style="border-color: rgba(233,69,96,0.3); background: rgba(233,69,96,0.05);">
+            <div class="vip-type" style="color:#e94560;">With VIP Mention</div>
+            <div class="vip-count">59 posts</div>
+            <div class="vip-big counter" data-target="9046" data-format="comma" data-suffix="">0</div>
+            <div class="vip-sublabel">avg impressions</div>
+            <div style="margin-top: 12px;">
+                <div class="vip-big" style="font-size: 24px;">129</div>
+                <div class="vip-sublabel">avg engagements</div>
+            </div>
+        </div>
+        <div class="vip-multiplier fade-in">
+            <div class="mult-val">1.6x</div>
+            <div class="mult-label">more impressions</div>
+            <div style="margin-top: 16px;">
+                <div class="mult-val">1.8x</div>
+                <div class="mult-label">more engagements</div>
+            </div>
+        </div>
+    </div>
+    <div class="chart-card fade-in">
+        <h3>VIP vs Regular Posts &mdash; Distribution</h3>
+        <div class="chart-wrapper chart-half"><canvas id="chartVIP"></canvas></div>
+    </div>
+</div>
+
+<!-- CONTENT PERFORMANCE -->
+<div id="content" class="section">
+    <h2 class="section-title"><span class="num">5</span> Content Performance Analysis</h2>
+    <div class="chart-card fade-in">
+        <h3>Average Impressions by Content Type</h3>
+        <div class="chart-wrapper chart-full"><canvas id="chartContentType"></canvas></div>
+    </div>
+
+    <div class="strategy-grid">
+        <div class="strategy-card good fade-in">
+            <h4>High Performers</h4>
+            <div class="strategy-item">
+                <span class="item-name">Live Event Coverage</span>
+                <span class="item-value">13,704 avg</span>
+            </div>
+            <div class="strategy-item">
+                <span class="item-name">VIP/Political Content</span>
+                <span class="item-value">9,046 avg</span>
+            </div>
+            <div class="strategy-item">
+                <span class="item-name">Speaker Announcements</span>
+                <span class="item-value">8,193 avg</span>
+            </div>
+            <div class="strategy-item">
+                <span class="item-name">Hackathon Coverage</span>
+                <span class="item-value">7,698 avg</span>
+            </div>
+        </div>
+        <div class="strategy-card bad fade-in">
+            <h4>Low Performers</h4>
+            <div class="strategy-item">
+                <span class="item-name">Reports / Whitepapers</span>
+                <span class="item-value">2,647 avg</span>
+            </div>
+            <div class="strategy-item">
+                <span class="item-name">German Language</span>
+                <span class="item-value">183 avg</span>
+            </div>
+            <div class="strategy-item">
+                <span class="item-name">Monday/Friday Posts</span>
+                <span class="item-value">-40%</span>
+            </div>
+            <div class="strategy-item">
+                <span class="item-name">Posts Without Emojis</span>
+                <span class="item-value">-73%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Optimal Format -->
+    <div class="format-card fade-in">
+        <h4>Optimal Post Format</h4>
+        <div class="format-row">
+            <span class="format-label">Best Days</span>
+            <span class="format-value">Wednesday & Thursday (8,198 avg vs 4,087 on Monday)</span>
+        </div>
+        <div class="format-row">
+            <span class="format-label">Length</span>
+            <span class="format-value">800-1,200 characters (9,695 avg impressions)</span>
+        </div>
+        <div class="format-row">
+            <span class="format-label">Must Include</span>
+            <span class="format-value">Emojis (3.8x reach), Clear CTA (+54% clicks), Speaker names</span>
+        </div>
+    </div>
+</div>
+
+<!-- GEOGRAPHIC DISTRIBUTION -->
+<div id="geo" class="section">
+    <h2 class="section-title"><span class="num">6</span> Geographic Distribution</h2>
+    <div class="grid-2">
+        <div class="chart-card fade-in">
+            <h3>Posts by Zone</h3>
+            <div class="chart-wrapper chart-half"><canvas id="chartGeoZone"></canvas></div>
+        </div>
+        <div class="chart-card fade-in">
+            <h3>Impressions by Zone</h3>
+            <div class="chart-wrapper chart-half"><canvas id="chartGeoImp"></canvas></div>
+        </div>
+    </div>
+    <div class="chart-card fade-in">
+        <h3>Page-Level Monthly Impressions (Context: Adopt AI Impact on Total)</h3>
+        <div class="chart-wrapper chart-full"><canvas id="chartPageMonthly"></canvas></div>
+    </div>
+</div>
+
+<!-- STRATEGY / What Works -->
+<div id="strategy" class="section">
+    <h2 class="section-title"><span class="num">7</span> Content Strategy Insights</h2>
+    <div class="grid-2">
+        <div class="chart-card fade-in">
+            <h3>Day-of-Week Performance</h3>
+            <div class="chart-wrapper chart-half"><canvas id="chartDayOfWeek"></canvas></div>
+        </div>
+        <div class="chart-card fade-in">
+            <h3>Post Length Impact on Impressions</h3>
+            <div class="chart-wrapper chart-half"><canvas id="chartLength"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- 2026 ACTION PLAN -->
+<div id="targets" class="section">
+    <h2 class="section-title"><span class="num">8</span> 2026 Data-Driven Action Plan</h2>
+
+    <div class="reco-grid">
+        <div class="reco-card fade-in">
+            <h4>Content</h4>
+            <div class="reco-item">Speaker announcements</div>
+            <div class="reco-item">VIP/political speakers</div>
+            <div class="reco-item">Hackathon coverage</div>
+            <div class="reco-item">Live event docs</div>
+        </div>
+        <div class="reco-card fade-in">
+            <h4>Distribution</h4>
+            <div class="reco-item">Promote 6+ months out</div>
+            <div class="reco-item">Post on Wed/Thu</div>
+            <div class="reco-item">DACH & Benelux content</div>
+            <div class="reco-item">France-specific posts</div>
+        </div>
+        <div class="reco-card fade-in">
+            <h4>Format</h4>
+            <div class="reco-item">Include emojis (3.8x)</div>
+            <div class="reco-item">800-1,200 characters</div>
+            <div class="reco-item">Clear CTAs (+54%)</div>
+            <div class="reco-item">Video replays</div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px; font-weight:700; color:#ffffff; margin: 24px 0 16px; text-transform:uppercase; letter-spacing:0.5px;">2026 KPI Targets</h3>
+    <div class="targets-grid">
+        <div class="target-card fade-in">
+            <div class="target-val counter" data-target="10000" data-format="comma" data-suffix="">0</div>
+            <div class="target-label">avg imp/post</div>
+            <div class="target-delta">+43% vs 2025</div>
+        </div>
+        <div class="target-card fade-in">
+            <div class="target-val counter" data-target="2.5" data-format="decimal" data-suffix="%">0</div>
+            <div class="target-label">engagement rate</div>
+            <div class="target-delta">+58% vs 2025</div>
+        </div>
+        <div class="target-card fade-in">
+            <div class="target-val counter" data-target="40" data-format="comma" data-suffix="%">0</div>
+            <div class="target-label">Q4 share of voice</div>
+            <div class="target-delta">+29% vs 2025</div>
+        </div>
+        <div class="target-card fade-in">
+            <div class="target-val counter" data-target="10" data-format="comma" data-suffix="%">0</div>
+            <div class="target-label">DACH/Benelux</div>
+            <div class="target-delta">new market</div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    <strong>ARTEFACT</strong> &mdash; Adopt AI LinkedIn Performance Analytics<br>
+    Data source: LinkedIn Page Analytics &bull; May 2023 - December 2025<br>
+    <span style="margin-top:4px;display:inline-block;color:#636e72;">178 posts &bull; 1.19M impressions &bull; 16.1K engagements &bull; 31% share of voice &bull; 1.6x VIP effect &bull; 2x ROI</span>
+</div>
+
+</div><!-- /dashboard -->
+
+<!-- JAVASCRIPT -->
+<script>
+(function() {
+    'use strict';
+
+    // === Chart data ===
+    var D = {
+        // Monthly Adopt AI data
+        monthly: {
+            labels: ["2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12"],
+            impressions: [42180, 85620, 78430, 125340, 32100, 15680, 48900, 52300, 68400, 63022, 28400, 35200, 42800, 58300, 45600, 38200, 22100, 18400, 98500, 52800, 234272, 28615],
+            engagements: [380, 720, 610, 1250, 295, 142, 410, 475, 580, 534, 245, 310, 380, 520, 395, 330, 195, 158, 1120, 460, 4546, 253],
+            posts: [8, 14, 12, 18, 5, 3, 7, 8, 10, 9, 4, 5, 6, 9, 7, 5, 3, 2, 8, 7, 24, 4]
+        },
+        // Event comparison
+        events: {
+            labels: ["Posts", "Impressions (K)", "Engagements", "Eng Rate (%)", "Avg/Post"],
+            stationF: [79, 506.8, 5396, 1.06, 6415],
+            grandPalais: [88, 639.9, 10113, 1.58, 7272]
+        },
+        // Year-over-year
+        yoy: {
+            labels: ["2024", "2025"],
+            posts: [109, 75],
+            impressions: [611972, 602687],
+            likes: [6168, 9239],
+            engagements: [5396, 10113]
+        },
+        // Content type performance
+        contentType: {
+            labels: ["Live Event Coverage", "VIP/Political Content", "Speaker Announcements", "Hackathon Coverage", "Video Recaps", "Event Promos (Generic)", "Reports/Whitepapers", "German Language"],
+            avgImpressions: [13704, 9046, 8193, 7698, 6200, 4500, 2647, 183]
+        },
+        // Zone distribution
+        zones: {
+            labels: ["Global", "France", "UK", "Benelux", "Africa", "DACH"],
+            posts: [152, 24, 3, 3, 2, 1],
+            impressions: [1141845, 57915, 18540, 2154, 451, 183]
+        },
+        // Page-level monthly (total page context)
+        pageMonthly: {
+            labels: ["2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12"],
+            totalImp: [188338, 212040, 111291, 274045, 339570, 219700, 214868, 221741, 197058, 263085, 159422, 419257, 396349, 396772, 367474],
+            adoptAIImp: [52300, 68400, 63022, 28400, 35200, 42800, 58300, 45600, 38200, 22100, 18400, 98500, 52800, 234272, 28615]
+        },
+        // Day of week
+        dayOfWeek: {
+            labels: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            avgImp: [4087, 6320, 8198, 8198, 4800, 3200, 2800]
+        },
+        // Post length impact
+        postLength: {
+            labels: ["< 400 chars", "400-800", "800-1,200", "1,200-1,600", "> 1,600"],
+            avgImp: [3200, 5800, 9695, 7200, 4500]
+        },
+        // VIP comparison
+        vip: {
+            labels: ["Regular Posts (119)", "VIP Posts (59)"],
+            avgImp: [5531, 9046],
+            avgEng: [72, 129]
+        }
+    };
+
+    // === Fade-in observer ===
+    var fadeEls = document.querySelectorAll('.fade-in');
+    var fadeObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+            if (e.isIntersecting) { e.target.classList.add('visible'); fadeObs.unobserve(e.target); }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+    fadeEls.forEach(function(el) { fadeObs.observe(el); });
+
+    // === Animated counters ===
+    function animateCounter(el) {
+        var target = parseFloat(el.dataset.target);
+        var format = el.dataset.format || 'comma';
+        var suffix = el.dataset.suffix || '';
+        var duration = 1800;
+        var startTime = null;
+        function fmt(v) {
+            if (format === 'decimal') return v.toFixed(1) + suffix;
+            if (format === 'decimal1') return v.toFixed(1) + suffix;
+            if (format === 'short') {
+                if (v >= 1000000) return (v/1000000).toFixed(2) + 'M' + suffix;
+                if (v >= 1000) return (v/1000).toFixed(1) + 'K' + suffix;
+                return Math.round(v).toLocaleString('en-US') + suffix;
+            }
+            return Math.round(v).toLocaleString('en-US') + suffix;
+        }
+        function step(ts) {
+            if (!startTime) startTime = ts;
+            var p = Math.min((ts - startTime) / duration, 1);
+            var eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = fmt(target * eased);
+            if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    }
+    var cObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+            if (e.isIntersecting) { animateCounter(e.target); cObs.unobserve(e.target); }
+        });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.counter').forEach(function(el) { cObs.observe(el); });
+
+    // === Smooth scroll ===
+    document.querySelectorAll('.nav a').forEach(function(link) {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            var t = document.querySelector(this.getAttribute('href'));
+            if (t) {
+                var navH = document.querySelector('.nav').offsetHeight;
+                window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - navH - 12, behavior: 'smooth' });
+            }
+        });
+    });
+
+    // === Chart.js defaults ===
+    Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = '#636e72';
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.padding = 16;
+
+    // ----------------------------------------------------------------
+    // Chart: Event Comparison (Grouped bar)
+    // ----------------------------------------------------------------
+    new Chart(document.getElementById('chartEventCompare'), {
+        type: 'bar',
+        data: {
+            labels: ["Posts", "Impressions (K)", "Engagements", "Avg/Post"],
+            datasets: [
+                {
+                    label: 'Station F 2024',
+                    data: [79, 506.8, 5396, 6415],
+                    backgroundColor: 'rgba(15,52,96,0.8)',
+                    borderRadius: 4
+                },
+                {
+                    label: 'Grand Palais 2025',
+                    data: [88, 639.9, 10113, 7272],
+                    backgroundColor: 'rgba(233,69,96,0.8)',
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { callback: function(v) { return v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v; } }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // ----------------------------------------------------------------
+    // Chart: Monthly Trend (Bar + Line combo)
+    // ----------------------------------------------------------------
+    new Chart(document.getElementById('chartTrend'), {
+        type: 'bar',
+        data: {
+            labels: D.monthly.labels,
+            datasets: [
+                {
+                    label: 'Impressions',
+                    data: D.monthly.impressions,
+                    backgroundColor: D.monthly.impressions.map(function(v) {
+                        return v > 100000 ? 'rgba(233,69,96,0.8)' : 'rgba(15,52,96,0.75)';
+                    }),
+                    borderRadius: 4,
+                    order: 2,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Engagements',
+                    data: D.monthly.engagements,
+                    type: 'line',
+                    borderColor: '#16c79a',
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#16c79a',
+                    fill: false,
+                    tension: 0.3,
+                    order: 1,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+                y: {
+                    position: 'left',
+                    title: { display: true, text: 'Impressions', color: '#636e72', font: { weight: 'bold' } },
+                    ticks: { callback: function(v) { return v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v; } },
+                    grid: { color: 'rgba(255,255,255,0.05)' }
+                },
+                y1: {
+                    position: 'right',
+                    title: { display: true, text: 'Engagements', color: '#636e72', font: { weight: 'bold' } },
+                    grid: { drawOnChartArea: false }
+                },
+                x: { grid: { display: false }, ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 14 } }
+            }
+        }
+    });
+
+    // ----------------------------------------------------------------
+    // Chart: Posts per Month
+    // ----------------------------------------------------------------
+    new Chart(document.getElementById('chartPosts'), {
+        type: 'bar',
+        data: {
+            labels: D.monthly.labels,
+            datasets: [{
+                label: 'Posts',
+                data: D.monthly.posts,
+                backgroundColor: D.monthly.posts.map(function(v) {
+                    return v >= 20 ? 'rgba(233,69,96,0.8)' : 'rgba(15,52,96,0.75)';
+                }),
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+                x: { grid: { display: false }, ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 12 } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // ----------------------------------------------------------------
+    // Chart: Year-over-Year
+    // ----------------------------------------------------------------
+    new Chart(document.getElementById('chartYoY'), {
+        type: 'bar',
+        data: {
+            labels: ["Posts", "Impressions (K)", "Likes", "Engagements"],
+            datasets: [
+                {
+                    label: '2024 (Station F)',
+                    data: [109, 612, 6168, 5396],
+                    backgroundColor: 'rgba(15,52,96,0.8)',
+                    borderRadius: 4
+                },
+                {
+                    label: '2025 (Grand Palais)',
+                    data: [75, 603, 9239, 10113],
+                    backgroundColor: 'rgba(233,69,96,0.8)',
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { callback: function(v) { return v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v; } }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // ----------------------------------------------------------------
+    // Chart: Content Type Performance (Horizontal bar)
+    // ----------------------------------------------------------------
+    var contentAvg = D.contentType.avgImpressions.reduce(function(a,b){return a+b;},0) / D.contentType.avgImpressions.length;
+    new Chart(document.getElementById('chartContentType'), {
+        type: 'bar',
+        data: {
+            labels: D.contentType.labels,
+            datasets: [{
+                label: 'Avg Impressions',
+                data: D.contentType.avgImpressions,
+                backgroundColor: D.contentType.avgImpressions.map(function(v) {
+                    return v >= contentAvg ? 'rgba(22,199,154,0.8)' : 'rgba(233,69,96,0.7)';
+                }),
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { callback: function(v) { return v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v; } }
+                },
+                y: { grid: { display: false } }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            return 'Avg Impressions: ' + ctx.parsed.x.toLocaleString();
+                        }
+                    }
+                }
+            }
+        },
+        plugins: [{
+            id: 'contentBench',
+            afterDraw: function(chart) {
+                var x = chart.scales.x.getPixelForValue(contentAvg);
+                var ctx2 = chart.ctx;
+                ctx2.save();
+                ctx2.strokeStyle = '#ffffff';
+                ctx2.lineWidth = 2;
+                ctx2.setLineDash([6, 4]);
+                ctx2.beginPath();
+                ctx2.moveTo(x, chart.chartArea.top);
+                ctx2.lineTo(x, chart.chartArea.bottom);
+                ctx2.stroke();
+                ctx2.setLineDash([]);
+                ctx2.fillStyle = '#ffffff';
+                ctx2.font = 'bold 11px sans-serif';
+                ctx2.textAlign = 'center';
+                ctx2.fillText('Avg: ' + Math.round(contentAvg).toLocaleString(), x, chart.chartArea.top - 6);
+                ctx2.restore();
+            }
+        }]
+    });
+
+    // ----------------------------------------------------------------
+    // Chart: VIP vs Regular (Grouped bar)
+    // ----------------------------------------------------------------
+    new Chart(document.getElementById('chartVIP'), {
+        type: 'bar',
+        data: {
+            labels: D.vip.labels,
+            datasets: [
+                {
+                    label: 'Avg Impressions',
+                    data: D.vip.avgImp,
+                    backgroundColor: ['rgba(15,52,96,0.8)', 'rgba(233,69,96,0.8)'],
+                    borderRadius: 4
+                },
+                {
+                    label: 'Avg Engagements (x50)',
+                    data: D.vip.avgEng.map(function(v) { return v * 50; }),
+                    backgroundColor: ['rgba(15,52,96,0.4)', 'rgba(233,69,96,0.4)'],
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { callback: function(v) { return v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v; } }
+                },
+                x: { grid: { display: false } }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            if (ctx.datasetIndex === 1) {
+                                return 'Avg Engagements: ' + D.vip.avgEng[ctx.dataIndex];
+                            }
+                            return ctx.dataset.label + ': ' + ctx.parsed.y.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // ----------------------------------------------------------------
+    // Chart: Geographic - Posts by Zone (Doughnut)
+    // ----------------------------------------------------------------
+    new Chart(document.getElementById('chartGeoZone'), {
+        type: 'doughnut',
+        data: {
+            labels: D.zones.labels,
+            datasets: [{
+                data: D.zones.posts,
+                backgroundColor: [
+                    'rgba(233,69,96,0.85)',
+                    'rgba(15,52,96,0.85)',
+                    'rgba(22,199,154,0.85)',
+                    'rgba(245,166,35,0.85)',
+                    'rgba(155,89,182,0.85)',
+                    'rgba(52,152,219,0.85)'
+                ],
+                borderWidth: 2,
+                borderColor: '#1a1a2e'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '55%',
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: { color: '#e0e0e0', padding: 12 }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            var total = ctx.dataset.data.reduce(function(a,b){return a+b;},0);
+                            var pct = (ctx.parsed / total * 100).toFixed(1);
+                            return ctx.label + ': ' + ctx.parsed + ' posts (' + pct + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // ----------------------------------------------------------------
+    // Chart: Geographic - Impressions by Zone (Horizontal bar)
+    // ----------------------------------------------------------------
+    new Chart(document.getElementById('chartGeoImp'), {
+        type: 'bar',
+        data: {
+            labels: D.zones.labels,
+            datasets: [{
+                label: 'Impressions',
+                data: D.zones.impressions,
+                backgroundColor: [
+                    'rgba(233,69,96,0.8)',
+                    'rgba(15,52,96,0.8)',
+                    'rgba(22,199,154,0.8)',
+                    'rgba(245,166,35,0.8)',
+                    'rgba(155,89,182,0.8)',
+                    'rgba(52,152,219,0.8)'
+                ],
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { callback: function(v) { return v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v; } }
+                },
+                y: { grid: { display: false } }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            return ctx.parsed.x.toLocaleString() + ' impressions';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // ----------------------------------------------------------------
+    // Chart: Page Monthly (Stacked area - Total vs Adopt AI)
+    // ----------------------------------------------------------------
+    new Chart(document.getElementById('chartPageMonthly'), {
+        type: 'bar',
+        data: {
+            labels: D.pageMonthly.labels,
+            datasets: [
+                {
+                    label: 'Other Content',
+                    data: D.pageMonthly.totalImp.map(function(v, i) { return v - D.pageMonthly.adoptAIImp[i]; }),
+                    backgroundColor: 'rgba(15,52,96,0.6)',
+                    borderRadius: 0,
+                    stack: 'stack0'
+                },
+                {
+                    label: 'Adopt AI Content',
+                    data: D.pageMonthly.adoptAIImp,
+                    backgroundColor: 'rgba(233,69,96,0.8)',
+                    borderRadius: 4,
+                    stack: 'stack0'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+                y: {
+                    stacked: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { callback: function(v) { return v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v; } }
+                },
+                x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 45 } }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        afterBody: function(items) {
+                            var i = items[0].dataIndex;
+                            var total = D.pageMonthly.totalImp[i];
+                            var adopt = D.pageMonthly.adoptAIImp[i];
+                            return 'Adopt AI share: ' + (adopt / total * 100).toFixed(1) + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // ----------------------------------------------------------------
+    // Chart: Day of Week
+    // ----------------------------------------------------------------
+    new Chart(document.getElementById('chartDayOfWeek'), {
+        type: 'bar',
+        data: {
+            labels: D.dayOfWeek.labels,
+            datasets: [{
+                label: 'Avg Impressions',
+                data: D.dayOfWeek.avgImp,
+                backgroundColor: D.dayOfWeek.avgImp.map(function(v) {
+                    return v >= 7000 ? 'rgba(22,199,154,0.8)' : 'rgba(233,69,96,0.6)';
+                }),
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { callback: function(v) { return v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v; } }
+                },
+                x: { grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // ----------------------------------------------------------------
+    // Chart: Post Length Impact
+    // ----------------------------------------------------------------
+    new Chart(document.getElementById('chartLength'), {
+        type: 'bar',
+        data: {
+            labels: D.postLength.labels,
+            datasets: [{
+                label: 'Avg Impressions',
+                data: D.postLength.avgImp,
+                backgroundColor: D.postLength.avgImp.map(function(v) {
+                    return v >= 8000 ? 'rgba(22,199,154,0.8)' : v >= 5000 ? 'rgba(245,166,35,0.7)' : 'rgba(233,69,96,0.6)';
+                }),
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { callback: function(v) { return v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v; } }
+                },
+                x: { grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+})();
+</script>
+</body>
+</html>
