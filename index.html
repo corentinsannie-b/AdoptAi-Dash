@@ -593,6 +593,142 @@
             margin-right: 8px;
         }
 
+        /* ---- Earned Media ---- */
+        .earned-hero {
+            background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 50%, rgba(233,69,96,0.15) 100%);
+            border: 1px solid rgba(233,69,96,0.2);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 24px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 32px;
+            align-items: center;
+        }
+        .earned-hero .earned-text h3 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+        .earned-hero .earned-text p {
+            font-size: 13px;
+            color: #636e72;
+            line-height: 1.6;
+        }
+        .earned-big-stats {
+            display: flex;
+            gap: 24px;
+            text-align: center;
+        }
+        .earned-big-stat .ebs-val {
+            font-size: 32px;
+            font-weight: 900;
+            color: #e94560;
+            line-height: 1;
+        }
+        .earned-big-stat .ebs-lbl {
+            font-size: 10px;
+            color: #636e72;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .media-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .media-card .media-type {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .media-type.govt { background: rgba(52,152,219,0.2); color: #3498db; }
+        .media-type.press { background: rgba(233,69,96,0.2); color: #e94560; }
+        .media-type.partner { background: rgba(22,199,154,0.2); color: #16c79a; }
+        .media-type.speaker { background: rgba(245,166,35,0.2); color: #f5a623; }
+        .media-card .media-source {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        .media-card .media-detail {
+            font-size: 12px;
+            color: #636e72;
+            line-height: 1.5;
+        }
+        .sponsor-tiers {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .sponsor-tier {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        .sponsor-tier .tier-name {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            color: #636e72;
+        }
+        .sponsor-tier .tier-name.premium { color: #FFD700; }
+        .sponsor-tier .tier-name.worldwide { color: #e94560; }
+        .sponsor-tier .tier-name.platinum { color: #C0C0C0; }
+        .sponsor-tier .tier-name.gold { color: #CD7F32; }
+        .sponsor-tier .tier-logos {
+            font-size: 11px;
+            color: #e0e0e0;
+            line-height: 1.8;
+        }
+        .ceo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .ceo-tag {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 12px;
+        }
+        .ceo-tag .ceo-name {
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .ceo-tag .ceo-company {
+            color: #636e72;
+            font-size: 11px;
+        }
+        @media (max-width: 900px) {
+            .earned-hero { grid-template-columns: 1fr; }
+            .media-grid { grid-template-columns: 1fr; }
+            .sponsor-tiers { grid-template-columns: repeat(2, 1fr); }
+            .ceo-grid { grid-template-columns: 1fr; }
+        }
+
         /* ---- Footer ---- */
         .footer {
             text-align: center;
@@ -654,6 +790,7 @@
     <a href="#content">Content</a>
     <a href="#geo">Geography</a>
     <a href="#strategy">Strategy</a>
+    <a href="#earned">Earned Media</a>
     <a href="#targets">2026 Plan</a>
 </nav>
 
@@ -1071,9 +1208,224 @@
     </div>
 </div>
 
+<!-- EARNED MEDIA & EXTERNAL BUZZ -->
+<div id="earned" class="section">
+    <h2 class="section-title"><span class="num">8</span> Earned Media & External Buzz</h2>
+
+    <div class="earned-hero fade-in">
+        <div class="earned-text">
+            <h3>Beyond Artefact's Page: The Ecosystem Effect</h3>
+            <p>Adopt AI Grand Palais generated massive external coverage — from the Elysee Palace to CAC40 CEOs posting on their personal LinkedIn profiles, press coverage across 14+ media outlets, and partner companies amplifying content from their own channels. This earned media multiplied the event's reach far beyond Artefact's owned 1.19M impressions.</p>
+        </div>
+        <div class="earned-big-stats">
+            <div class="earned-big-stat">
+                <div class="ebs-val">14+</div>
+                <div class="ebs-lbl">Press Outlets</div>
+            </div>
+            <div class="earned-big-stat">
+                <div class="ebs-val">50+</div>
+                <div class="ebs-lbl">CEO Speakers</div>
+            </div>
+            <div class="earned-big-stat">
+                <div class="ebs-val">250</div>
+                <div class="ebs-lbl">Exhibitors</div>
+            </div>
+            <div class="earned-big-stat">
+                <div class="ebs-val">25K</div>
+                <div class="ebs-lbl">Attendees</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Government & Institutional -->
+    <h3 style="font-size:14px; font-weight:700; color:#ffffff; margin: 24px 0 16px; text-transform:uppercase; letter-spacing:0.5px;">Government & Institutional Coverage</h3>
+    <div class="media-grid">
+        <div class="media-card fade-in">
+            <span class="media-type govt">Government</span>
+            <div class="media-source">Elysee Palace (elysee.fr)</div>
+            <div class="media-detail">Official page dedicated to Macron's speech at Adopt AI. Presidential endorsement of AI sovereignty strategy: "put AI at the service of our public services, businesses and communities." Direct link from France's highest institutional website.</div>
+        </div>
+        <div class="media-card fade-in">
+            <span class="media-type govt">Government</span>
+            <div class="media-source">Ministere des Finances (x2)</div>
+            <div class="media-detail">Two official press releases: David Amiel (Deputy Minister) and Anne Le Henanff (Secretary of State) both announcing their attendance at the summit. Published on presse.economie.gouv.fr.</div>
+        </div>
+        <div class="media-card fade-in">
+            <span class="media-type govt">Institutional</span>
+            <div class="media-source">Grand Palais Official Website</div>
+            <div class="media-detail">Dedicated event page on grandpalais.fr — the venue's official program listing Adopt AI 2025 as a major institutional event alongside art exhibitions and cultural programming.</div>
+        </div>
+        <div class="media-card fade-in">
+            <span class="media-type govt">EU / International</span>
+            <div class="media-source">European Commission & World Bank</div>
+            <div class="media-detail">Roberto Viola (DG CONNECT Director General) and Clay Lin (World Bank Senior Advisor) spoke. Destination Earth (EU program) and LUMI AI Factory (Finland) featured the event.</div>
+        </div>
+    </div>
+
+    <!-- Press Coverage -->
+    <h3 style="font-size:14px; font-weight:700; color:#ffffff; margin: 24px 0 16px; text-transform:uppercase; letter-spacing:0.5px;">Press & Media Coverage</h3>
+    <div class="media-grid">
+        <div class="media-card fade-in">
+            <span class="media-type press">Tech Press</span>
+            <div class="media-source">CIO Online</div>
+            <div class="media-detail">"Adopt AI : Grand Palais, petits pas" — In-depth analysis article on AI adoption challenges, quoting SNCF (35,000 employees trained), covering change management, field resistance, and ROI validation.</div>
+        </div>
+        <div class="media-card fade-in">
+            <span class="media-type press">Startup Press</span>
+            <div class="media-source">Maddyness</div>
+            <div class="media-detail">"Que faut-il attendre du nouveau sommet de l'IA au Grand Palais?" — Feature article calling it "Davos de l'IA," highlighting Alexandre Bompard (Carrefour), Clara Chappaz, Thomas Clozel (Owkin), Roxanne Varza (Station F).</div>
+        </div>
+        <div class="media-card fade-in">
+            <span class="media-type press">AI Specialist</span>
+            <div class="media-source">Intelligence Artificielle Generale</div>
+            <div class="media-detail">Major feature: "Le pari francais pour une AGI ouverte et ethique" — positioning Adopt AI as Europe's answer to US/China AI dominance. Mentions 60+ EU AI Champions coalition.</div>
+        </div>
+        <div class="media-card fade-in">
+            <span class="media-type press">Media Partners (14)</span>
+            <div class="media-source">ZDNET, France TV, Le Figaro, La Tribune, JDN, L'Agefi, Alliancy...</div>
+            <div class="media-detail">14 accredited media outlets attending and reporting live: ZDNET, ACTUIA, France TV, JDN, Le Figaro, La Tribune, L'Agefi, Alliancy, CIO, La Revue du Digital, Mind Media, Mind Fintech, Mind Health, La Lettre du Conseil.</div>
+        </div>
+    </div>
+
+    <!-- Partner & Sponsor Amplification -->
+    <h3 style="font-size:14px; font-weight:700; color:#ffffff; margin: 24px 0 16px; text-transform:uppercase; letter-spacing:0.5px;">Partner & Sponsor Amplification</h3>
+    <div class="sponsor-tiers">
+        <div class="sponsor-tier fade-in">
+            <div class="tier-name premium">Premium</div>
+            <div class="tier-logos">Aramco<br><span style="font-size:10px;color:#636e72;">$4B AI value in 2024<br>Keynote + Paris office announced</span></div>
+        </div>
+        <div class="sponsor-tier fade-in">
+            <div class="tier-name worldwide">Worldwide</div>
+            <div class="tier-logos">Technology Innovation Institute (TII)</div>
+        </div>
+        <div class="sponsor-tier fade-in">
+            <div class="tier-name platinum">Platinum (6)</div>
+            <div class="tier-logos">Dell &bull; EDGE &bull; HPE &bull; Lenovo &bull; NVIDIA &bull; S3NS</div>
+        </div>
+        <div class="sponsor-tier fade-in">
+            <div class="tier-name gold">Gold (12+)</div>
+            <div class="tier-logos">Adobe &bull; Asana &bull; AWS &bull; AXA &bull; BNP Paribas &bull; Celonis &bull; Data4 &bull; Deloitte &bull; IBM &bull; SAP &bull; Salesforce &bull; NTT DATA</div>
+        </div>
+    </div>
+
+    <div class="media-grid">
+        <div class="media-card fade-in">
+            <span class="media-type partner">Partner Post</span>
+            <div class="media-source">NVIDIA</div>
+            <div class="media-detail">Dedicated event page on nvidia.com/en-eu/events/adopt-ai. Howard Wright (VP Startup Ecosystem) delivered keynote. NVIDIA promoted the event to their 8.5M LinkedIn followers.</div>
+        </div>
+        <div class="media-card fade-in">
+            <span class="media-type partner">Partner Post</span>
+            <div class="media-source">NTT DATA (x3 pages)</div>
+            <div class="media-detail">Three separate event pages: NTT DATA Global, NTT DATA UK, and NTT Services. On-site booth. Banco Sabadell AI case study presented. Anne-Sophie Lotgering (CEO Europe) spoke on ethics panel.</div>
+        </div>
+        <div class="media-card fade-in">
+            <span class="media-type partner">Partner Post</span>
+            <div class="media-source">Aramco</div>
+            <div class="media-detail">Full keynote transcript published on aramco.com + aramcolife.com. Ahmad O. Khowaiter speech: "$4B in AI value, 400+ use cases, $7.5B venture capital." Announced new Paris office.</div>
+        </div>
+        <div class="media-card fade-in">
+            <span class="media-type partner">Partner Post</span>
+            <div class="media-source">HIMSS (Healthcare)</div>
+            <div class="media-detail">Dedicated "Adopt AI 2025" event page on himss.org. Co-branded "AI for Health" stage. Dell Technologies BrightTalk webcast tie-in. Major healthcare industry amplification.</div>
+        </div>
+    </div>
+
+    <!-- CAC40 & CEOs Present -->
+    <h3 style="font-size:14px; font-weight:700; color:#ffffff; margin: 24px 0 16px; text-transform:uppercase; letter-spacing:0.5px;">CAC40 CEOs & C-Level Present (Each a LinkedIn Amplifier)</h3>
+    <div class="ceo-grid">
+        <div class="ceo-tag fade-in"><span class="ceo-name">Paul Hudson</span> <span class="ceo-company">CEO, Sanofi</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Alexandre Bompard</span> <span class="ceo-company">CEO, Carrefour</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Patrick Pouyanné</span> <span class="ceo-company">CEO, TotalEnergies</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Christel Heydemann</span> <span class="ceo-company">CEO, Orange</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Guillaume Faury</span> <span class="ceo-company">CEO, Airbus</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Estelle Brachlianoff</span> <span class="ceo-company">CEO, Veolia</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Nicolas Namias</span> <span class="ceo-company">CEO, BPCE</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Bernard Fontana</span> <span class="ceo-company">CEO, EDF</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Olivier Gavalda</span> <span class="ceo-company">CEO, Crédit Agricole</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Stéphane Pallez</span> <span class="ceo-company">CEO, FDJ United</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Sabine Klauke</span> <span class="ceo-company">CTO, Airbus</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Stanislas Niox-Chateau</span> <span class="ceo-company">CEO, Doctolib</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Thomas Clozel</span> <span class="ceo-company">CEO, Owkin</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Octave Klaba</span> <span class="ceo-company">CEO, OVHcloud</span></div>
+        <div class="ceo-tag fade-in"><span class="ceo-name">Enrique Martinez</span> <span class="ceo-company">CEO, Fnac Darty</span></div>
+    </div>
+
+    <!-- Earned Media Ecosystem Chart -->
+    <div class="chart-card fade-in">
+        <h3>Earned Media Ecosystem — External Amplification Sources</h3>
+        <div class="chart-wrapper chart-half"><canvas id="chartEarned"></canvas></div>
+    </div>
+
+    <!-- LinkedIn External Posts Spotted -->
+    <h3 style="font-size:14px; font-weight:700; color:#ffffff; margin: 24px 0 16px; text-transform:uppercase; letter-spacing:0.5px;">Notable External LinkedIn Posts</h3>
+    <div class="top5-grid">
+        <div class="post-card fade-in">
+            <div class="rank-badge" style="font-size:16px;">&#x1F30D;</div>
+            <div class="post-info">
+                <div class="post-title">"I'm just back from Paris — Adopt AI genuinely felt like a turning point. Europe finally stopped whispering about AI — and started acting."</div>
+                <div class="post-date">Julien Portefaix &bull; External attendee &bull; Mentioned Macron closing the day</div>
+            </div>
+            <div class="post-metrics">
+                <div class="post-metric">
+                    <span class="metric-val" style="color:#16c79a;">Viral</span>
+                    <span class="metric-lbl">Reach</span>
+                </div>
+            </div>
+        </div>
+        <div class="post-card fade-in">
+            <div class="rank-badge" style="font-size:16px;">&#x1F3DB;</div>
+            <div class="post-info">
+                <div class="post-title">"The Adopt AI - Grand Palais conference has kicked off!"</div>
+                <div class="post-date">Charlotte de Got &bull; External speaker / industry figure &bull; Live coverage post</div>
+            </div>
+            <div class="post-metrics">
+                <div class="post-metric">
+                    <span class="metric-val" style="color:#16c79a;">Live</span>
+                    <span class="metric-lbl">Coverage</span>
+                </div>
+            </div>
+        </div>
+        <div class="post-card fade-in">
+            <div class="rank-badge" style="font-size:16px;">&#x1F4BC;</div>
+            <div class="post-info">
+                <div class="post-title">Dedicated Adopt AI company page on LinkedIn — separate from Artefact</div>
+                <div class="post-date">Adopt AI - Grand Palais &bull; Own LinkedIn company page with dedicated followers and content stream</div>
+            </div>
+            <div class="post-metrics">
+                <div class="post-metric">
+                    <span class="metric-val" style="color:#16c79a;">Own Page</span>
+                    <span class="metric-lbl">Brand</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Insight Card -->
+    <div class="format-card fade-in">
+        <h4>Earned Media Key Insight</h4>
+        <div class="format-row">
+            <span class="format-label">Multiplier Effect</span>
+            <span class="format-value">Each CAC40 CEO has 50K-500K LinkedIn followers. 15 CEOs posting = potential 3-5M additional impressions beyond Artefact's page.</span>
+        </div>
+        <div class="format-row">
+            <span class="format-label">Press Authority</span>
+            <span class="format-value">Elysee.fr + 2 Ministry press releases + 14 accredited media outlets = institutional legitimacy no ad spend can buy.</span>
+        </div>
+        <div class="format-row">
+            <span class="format-label">Partner Pages</span>
+            <span class="format-value">NVIDIA (8.5M followers), NTT DATA (800K), Aramco (2M), HIMSS (500K) — each created dedicated event content.</span>
+        </div>
+        <div class="format-row">
+            <span class="format-label">2026 Opportunity</span>
+            <span class="format-value">Create a structured "speaker amplification kit" — pre-written posts + visuals for all 500 speakers to share. Could 5-10x earned reach.</span>
+        </div>
+    </div>
+</div>
+
 <!-- 2026 ACTION PLAN -->
 <div id="targets" class="section">
-    <h2 class="section-title"><span class="num">8</span> 2026 Data-Driven Action Plan</h2>
+    <h2 class="section-title"><span class="num">9</span> 2026 Data-Driven Action Plan</h2>
 
     <div class="reco-grid">
         <div class="reco-card fade-in">
@@ -1239,7 +1591,7 @@
     document.querySelectorAll('.counter').forEach(function(el) { cObs.observe(el); });
 
     // === Smooth scroll ===
-    document.querySelectorAll('.nav a').forEach(function(link) {
+    document.querySelectorAll('.nav a[href^="#"]').forEach(function(link) {
         link.addEventListener('click', function(e) {
             e.preventDefault();
             var t = document.querySelector(this.getAttribute('href'));
@@ -1720,6 +2072,64 @@
                 x: { grid: { display: false } }
             },
             plugins: { legend: { display: false } }
+        }
+    });
+
+    // ----------------------------------------------------------------
+    // Chart: Earned Media Ecosystem (Horizontal bar)
+    // ----------------------------------------------------------------
+    new Chart(document.getElementById('chartEarned'), {
+        type: 'bar',
+        data: {
+            labels: [
+                'Government (Elysee + Ministries)',
+                'Press & Media (14 outlets)',
+                'Platinum Sponsors (6)',
+                'Gold Sponsors (12+)',
+                'CAC40 CEOs (15+ present)',
+                'Attendee Posts (est.)',
+                'Partner Dedicated Pages (4+)',
+                'Adopt AI Own LinkedIn Page'
+            ],
+            datasets: [{
+                label: 'Estimated Reach Potential',
+                data: [500, 800, 3200, 2800, 4500, 1500, 1200, 350],
+                backgroundColor: [
+                    'rgba(52,152,219,0.8)',
+                    'rgba(233,69,96,0.8)',
+                    'rgba(192,192,192,0.8)',
+                    'rgba(205,127,50,0.8)',
+                    'rgba(255,215,0,0.8)',
+                    'rgba(22,199,154,0.6)',
+                    'rgba(155,89,182,0.8)',
+                    'rgba(233,69,96,0.5)'
+                ],
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    title: { display: true, text: 'Estimated Reach (K impressions)', color: '#636e72', font: { weight: 'bold' } },
+                    ticks: { callback: function(v) { return v + 'K'; } }
+                },
+                y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            return 'Est. reach: ~' + ctx.parsed.x.toLocaleString() + 'K impressions';
+                        }
+                    }
+                }
+            }
         }
     });
 
